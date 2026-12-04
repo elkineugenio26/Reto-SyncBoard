@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1a17">
+  <title>SyncBoard · lienzo colaborativo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1a17'/%3E%3Cpath d='M8 17a8 8 0 0 1 14-5M24 15a8 8 0 0 1-14 5' fill='none' stroke='%23e4572e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ============ Pantalla de ingreso ============ -->
+  <main id="join" class="join">
+    <form id="joinForm" class="join__card" autocomplete="off" novalidate>
+      <div class="brand brand--big"><span class="brand__mark" aria-hidden="true"></span>SyncBoard</div>
+      <p class="join__lead">Un lienzo, varias manos. Entra a una sala con su código y dibuja en tiempo real.</p>
+
+      <label class="field">
+        <span>Código de sala</span>
+        <div class="field__row">
+          <input id="roomInput" name="room" class="mono" placeholder="p. ej. TALLER-7" maxlength="24" required>
+          <button type="button" id="newRoomBtn" class="btn btn--ghost">Nueva</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Tu nombre</span>
+        <input id="nameInput" name="name" placeholder="Ana" maxlength="24" required>
+      </label>
+
+      <p id="joinError" class="join__error" role="alert" hidden></p>
+      <button class="btn btn--primary" id="joinBtn" type="submit">Entrar a la sala</button>
+      <p class="join__hint">3–24 caracteres: letras, números, <code>-</code> o <code>_</code>. Si la sala no existe, se crea.</p>
+    </form>
+  </main>
+
+  <!-- ============ Aplicación ============ -->
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand"><span class="brand__mark" aria-hidden="true"></span>SyncBoard</div>
+      <div class="room">
+        <span class="room__label">Sala</span>
+        <code id="roomLabel" class="mono"></code>
+        <button id="copyLink" class="btn btn--small" type="button">Copiar enlace</button>
+      </div>
+      <div class="top__right">
+        <span id="statusPill" class="pill" data-status="connecting"><i></i><span id="statusText">Conectando…</span></span>
+        <button id="leaveBtn" class="btn btn--small btn--ghost-light" type="button">Salir</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <aside class="tools" aria-label="Herramientas">
+        <button class="tool is-active" data-tool="select" title="Seleccionar y mover (V)" aria-label="Seleccionar y mover">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10.5 19z"/></svg><span>Mover</span></button>
+        <button class="tool" data-tool="pen" title="Lápiz (P)" aria-label="Lápiz">
+          <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg><span>Lápiz</span></button>
+        <button class="tool" data-tool="rect" title="Rectángulo (R)" aria-label="Rectángulo">
+          <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Rect.</span></button>
+        <button class="tool" data-tool="ellipse" title="Elipse (E)" aria-label="Elipse">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Elipse</span></button>
+        <button class="tool" data-tool="note" title="Nota (N)" aria-label="Nota adhesiva">
+          <svg viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></svg><span>Nota</span></button>
+        <button class="tool" data-tool="eraser" title="Borrar (X)" aria-label="Borrar elemento">
+          <svg viewBox="0 0 24 24"><path d="M4 16l9-9a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-6 6H8z"/><path d="M9 20h11"/></svg><span>Borrar</span></button>
+
+        <div class="tools__sep"></div>
+        <div class="swatches" id="swatches" role="group" aria-label="Colores"></div>
+        <label class="tools__row" title="Color personalizado">
+          <input type="color" id="colorInput" value="#1b1a17" aria-label="Color personalizado">
+        </label>
+        <label class="tools__row tools__row--col">
+          <span>Grosor <b id="widthOut">4</b></span>
+          <input type="range" id="widthInput" min="1" max="24" value="4">
+        </label>
+        <label class="tools__row check">
+          <input type="checkbox" id="fillInput"> <span>Relleno</span>
+        </label>
+      </aside>
+
+      <section class="board" id="boardWrap" aria-label="Lienzo colaborativo">
+        <canvas id="canvas" width="1600" height="1000"></canvas>
+        <div class="board__hint" id="boardHint">Selecciona un elemento y arrástralo · doble clic en una nota para editarla · <kbd>Supr</kbd> borra</div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>Conectados <span id="userCount" class="badge">0</span></h2>
+          <ul id="userList" class="users"></ul>
+        </section>
+        <section class="panel panel--grow">
+          <h2>Historial <span class="muted" id="versionLabel">v0</span></h2>
+          <ol id="historyList" class="history" reversed></ol>
+        </section>
+        <section class="panel panel--actions">
+          <button id="exportBtn" class="btn btn--small" type="button">Exportar PNG</button>
+          <button id="dropBtn" class="btn btn--small btn--ghost" type="button" title="Cierra el socket para probar la reconexión automática">Simular corte</button>
+        </section>
+      </aside>
+    </div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+  </div>
+
+  <script src="/vendor/rxjs.umd.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
