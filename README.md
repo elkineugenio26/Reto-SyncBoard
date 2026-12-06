@@ -9,13 +9,10 @@ Pizarra compartida: varias personas entran a una misma **sala** con un código, 
 
 ## Integrantes
 
-<!-- COMPLETAR antes de entregar -->
 | Integrante | Rol / aportes principales |
 |---|---|
-| _Nombre 1_ | _p. ej. núcleo funcional y pruebas_ |
-| _Nombre 2_ | _p. ej. servidor, WebSocket y pipeline RxJS_ |
-| _Nombre 3_ | _p. ej. cliente, lienzo e interfaz_ |
-| _Nombre 4_ | _p. ej. túnel, pruebas remotas y documentación_ |
+| Elkin Alessandro Eugenio Meneses | Repositorio, ejecución del servidor y túnel, captura de métricas, video |
+| Carlos Daniel Bernabe Borbor | Pruebas colaborativas remotas, evidencias, declaración de uso de IA |
 
 **Video demostrativo (3–5 min):** _<!-- COMPLETAR: enlace accesible -->_
 
@@ -190,6 +187,8 @@ npm test                  # pruebas automatizadas
 
 Variables opcionales: `PORT` (3000), `HOST` (`127.0.0.1`; usa `0.0.0.0` para probar con celulares en la misma red Wi-Fi), `VERBOSE=1` (log de conexiones).
 Windows PowerShell: `$env:PORT=3000; npm start`
+
+> **Windows:** si PowerShell muestra *"la ejecución de scripts está deshabilitada en este sistema"*, usa `npm.cmd` en lugar de `npm` (`npm.cmd install`, `npm.cmd start`, `npm.cmd test`). Para detener el servidor: `Ctrl+C` y responder `S`.
 
 Endpoints útiles: `GET /healthz` y `GET /metrics` (contadores del consumidor de métricas).
 
