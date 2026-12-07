@@ -216,7 +216,7 @@ Instalar `cloudflared`: Windows `winget install --id Cloudflare.cloudflared` · 
 
 ## 9. Pruebas
 
-### 9.1 Automatizadas (`npm test` — 69 pruebas, 0 fallos)
+### 9.1 Automatizadas (`npm test` — 72 pruebas, 0 fallos)
 
 | Archivo | Qué verifica |
 |---|---|
@@ -260,13 +260,13 @@ Captura de `GET /metrics` al final de la prueba: _<!-- pegar -->_
 
 ## 11. Declaración de uso de IA
 
-> **COMPLETAR y ajustar a la verdad del equipo antes de entregar.** Cada integrante debe poder explicar el código (ver `docs/GUIA-DE-DEFENSA.md`).
+> **COMPLETAR y ajustar a la verdad del equipo antes de entregar.** Cada integrante debe poder explicar el código.
 
 Se usó **Claude (Anthropic)** como herramienta de ingeniería para: proponer la arquitectura FCIS, generar el código inicial del núcleo funcional, el pipeline RxJS, el servidor, el cliente y las pruebas, y redactar esta documentación.
 
 Cómo se verificó el trabajo generado _(confirmar cada punto realmente hecho)_:
 - [ ] Leímos y entendimos cada módulo; cada integrante puede explicar los suyos.
-- [ ] Ejecutamos `npm test` (69 pruebas) y modificamos/rompimos reglas a propósito para ver fallar las pruebas.
+- [ ] Ejecutamos `npm test` (72 pruebas) y modificamos/rompimos reglas a propósito para ver fallar las pruebas.
 - [ ] Probamos manualmente con varios dispositivos y el túnel (§9.2).
 - [ ] Adaptamos el diseño visual y las decisiones (política de conflictos, límites) a nuestro criterio.
 - [ ] Revisamos que no haya credenciales ni dependencias generadas (`node_modules`) en el repositorio.
@@ -283,7 +283,7 @@ Cómo se verificó el trabajo generado _(confirmar cada punto realmente hecho)_:
 │   ├── index.html  style.css
 │   └── js/ app.js  net.js  render.js  geometry.js
 ├── test/                ← pruebas automatizadas (node:test)
-├── docs/                ← guía de defensa y evidencias
+├── docs/                ← evidencias de pruebas remotas
 ├── package.json  package-lock.json  .gitignore  README.md
 ```
 
