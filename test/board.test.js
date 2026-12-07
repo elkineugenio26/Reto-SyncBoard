@@ -87,6 +87,28 @@ test('CONFLICTO: dos usuarios editan desde la misma revisión → gana la últim
   assert.equal(second.value.board.history.at(-1).conflict.overwrote, 'Ana');
 });
 
+test('CONFLICTO: parches en campos distintos de una nota se combinan conservando ambos cambios', () => {
+  const note = { id: 'note-01', type: 'note', x: 10, y: 20, w: 180, h: 120, color: '#f6d55c', text: 'Inicial' };
+  const b1 = applyOperation(emptyBoard(), { kind: 'add', element: note }, alice, 1).value.board;
+  const moved = applyOperation(b1, { kind: 'update', id: 'note-01', patch: { x: 250, y: 140 }, baseRev: 1 }, alice, 2);
+  const edited = applyOperation(moved.value.board, { kind: 'update', id: 'note-01', patch: { text: 'Editada' }, baseRev: 1 }, bob, 3);
+  const finalNote = edited.value.board.elements['note-01'];
+  assert.equal(edited.value.event.conflict.overwrote, 'Ana');
+  assert.deepEqual([finalNote.x, finalNote.y, finalNote.text, finalNote.rev], [250, 140, 'Editada', 3]);
+});
+
+test('CONFLICTO: eliminar un elemento modificado por otro marca conflicto y no se resucita', () => {
+  const b1 = add(emptyBoard(), 'el-0001').value.board;
+  const b2 = applyOperation(b1, { kind: 'update', id: 'el-0001', patch: { x: 80 }, baseRev: 1 }, alice, 10).value.board;
+  const del = applyOperation(b2, { kind: 'delete', id: 'el-0001', baseRev: 1 }, bob, 11);
+  assert.ok(del.ok);
+  assert.equal(del.value.event.conflict.overwrote, 'Ana');
+  assert.equal(del.value.board.elements['el-0001'], undefined);
+  const lateUpdate = applyOperation(del.value.board, { kind: 'update', id: 'el-0001', patch: { x: 90 }, baseRev: 2 }, alice, 12);
+  assert.equal(lateUpdate.ok, false);
+  assert.equal(lateUpdate.error.code, 'NOT_FOUND');
+});
+
 test('no hay conflicto si quien edita es el mismo autor o la revisión base está al día', () => {
   const b1 = add(emptyBoard(), 'el-0001').value.board;
   const b2 = applyOperation(b1, { kind: 'update', id: 'el-0001', patch: { x: 1 }, baseRev: 1 }, alice, 1).value.board;

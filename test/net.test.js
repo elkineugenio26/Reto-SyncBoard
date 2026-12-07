@@ -35,9 +35,24 @@ class FakeWS {
   }
 }
 
+const makeTarget = (extra = {}) => {
+  const listeners = new Map();
+  return {
+    ...extra,
+    listeners,
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      listeners.get(type)?.delete(fn);
+    },
+  };
+};
+
 globalThis.WebSocket = FakeWS;
-globalThis.window = { rxjs, addEventListener() {} };
-globalThis.document = { addEventListener() {}, visibilityState: 'visible' };
+globalThis.window = makeTarget({ rxjs });
+globalThis.document = makeTarget({ visibilityState: 'visible' });
 const { createConnection, OpError } = await import('../public/js/net.js');
 
 const open = async (opts = {}) => {
@@ -135,4 +150,15 @@ test('close(): libera todo (estado closed, sin más reintentos)', async () => {
   await sleep(900);
   assert.equal(FakeWS.instances.length, n);
   assert.equal(conn.status$.getValue(), 'closed');
+});
+
+test('close(): remueve los listeners globales online y visibilitychange', async () => {
+  const onlineBefore = window.listeners.get('online')?.size ?? 0;
+  const visBefore = document.listeners.get('visibilitychange')?.size ?? 0;
+  const { conn } = await open();
+  assert.equal(window.listeners.get('online').size, onlineBefore + 1);
+  assert.equal(document.listeners.get('visibilitychange').size, visBefore + 1);
+  conn.close();
+  assert.equal(window.listeners.get('online').size, onlineBefore);
+  assert.equal(document.listeners.get('visibilitychange').size, visBefore);
 });

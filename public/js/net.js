@@ -122,9 +122,17 @@ export const createConnection = ({ url, room, name, ackTimeoutMs = 5000 }) => {
 
   const sendCursor = (x, y) => joined && sendRaw({ type: 'cursor', x, y });
 
+  // Móviles: al volver a la pestaña o recuperar red, no esperar al backoff.
+  const wake = () => {
+    if (!closedByUser && !joined && (!ws || ws.readyState !== WebSocket.CONNECTING)) reconnectNow();
+  };
+  const onVisibility = () => document.visibilityState === 'visible' && wake();
+
   const close = () => {
     closedByUser = true;
     clearRetry();
+    window.removeEventListener('online', wake);
+    document.removeEventListener('visibilitychange', onVisibility);
     const old = ws;
     ws = null;
     if (old) {
@@ -136,12 +144,8 @@ export const createConnection = ({ url, room, name, ackTimeoutMs = 5000 }) => {
     messages$.complete();
   };
 
-  // Móviles: al volver a la pestaña o recuperar red, no esperar al backoff.
-  const wake = () => {
-    if (!closedByUser && !joined && (!ws || ws.readyState !== WebSocket.CONNECTING)) reconnectNow();
-  };
   window.addEventListener('online', wake);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wake());
+  document.addEventListener('visibilitychange', onVisibility);
 
   connect();
 
