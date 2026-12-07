@@ -232,22 +232,36 @@ Además se hizo una verificación de extremo a extremo con **Chromium (Playwrigh
 
 ### 9.2 Colaborativas remotas (con túnel y dispositivos distintos)
 
-> **COMPLETAR por el equipo** durante la prueba real: cada integrante en un dispositivo diferente. Registrar fecha, dispositivos y resultado observado. Adjuntar capturas en `docs/evidencias/`.
-
-**Fecha:** ____ · **URL temporal usada:** `https://________.trycloudflare.com` (ya cerrada) · **Sala:** ______
+**Fecha:** 06/12/2026 · **URL temporal usada:** `https://newman-engines-jill-monday.trycloudflare.com/` (ya cerrada) · **Sala:** `4HTP82` · **Dispositivos:** PC Windows + Celular Android
 
 | # | Prueba | Pasos | Resultado esperado | Resultado obtenido | ✔/✘ |
 |---|---|---|---|---|---|
-| R1 | Acceso a la misma sala | Todos abren el enlace y entran con el mismo código | Todos aparecen en *Conectados* | | |
-| R2 | Edición simultánea | Todos dibujan a la vez (figuras, trazos, notas) | Todos ven todo al instante | | |
-| R3 | Aislamiento | Una persona entra a otra sala y dibuja | Las salas no se ven entre sí | | |
-| R4 | Conflicto | Dos personas mueven la **misma** figura a la vez | Aviso ⚡, historial marcado, **mismo estado final** en todos | | |
-| R5 | Reconexión (*Simular corte*) | Una persona pulsa *Simular corte* | Pasa a “Reconectando…”, vuelve y recibe el estado | | |
-| R6 | Reconexión real | Una persona activa modo avión 10 s mientras otros dibujan, y lo desactiva | Al volver ve lo dibujado mientras no estaba | | |
-| R7 | Cursores y presencia | Mover el puntero y entrar/salir | Cursores con nombre; lista actualizada | | |
-| R8 | Cierre | Cerrar el túnel (`Ctrl+C`) | El enlace deja de funcionar | | |
+| R1 | Acceso a la misma sala | Todos abren el enlace y entran con el mismo código | Todos aparecen en *Conectados* | Ambos dispositivos ingresaron a `4HTP82` y aparecieron en *Conectados* ([ver captura](docs/evidencias/R1-acceso-sala.jpeg)) | ✔ |
+| R2 | Edición simultánea | Todos dibujan a la vez (figuras, trazos, notas) | Todos ven todo al instante | Trazos, figuras y nota adhesiva sincronizados al instante ([ver captura](docs/evidencias/R2-edicion-simultanea.jpeg)) | ✔ |
+| R3 | Aislamiento | Una persona entra a otra sala y dibuja | Las salas no se ven entre sí | La segunda sala mantuvo su propio lienzo y miembros sin mezclarse ([ver captura](docs/evidencias/R3-aislamiento-salas.jpeg)) | ✔ |
+| R4 | Conflicto | Dos personas mueven la **misma** figura a la vez | Aviso ⚡, historial marcado, **mismo estado final** en todos | Aviso visible y entrada marcada con ⚡ (*conflicto · sobrescribió*) con estado final idéntico ([ver captura](docs/evidencias/R4-conflicto-lww.jpeg)) | ✔ |
+| R5 | Reconexión (*Simular corte*) | Una persona pulsa *Simular corte* | Pasa a “Reconectando…”, vuelve y recibe el estado | Mostró *Reconectando…* ([captura 1](docs/evidencias/R5a-simular-corte-reconectando.jpeg)) y recuperó `v63, 51 elementos` al volver a *En línea* ([captura 2](docs/evidencias/R5b-simular-corte-recuperado.jpeg)) | ✔ |
+| R6 | Reconexión real | Una persona activa modo avión 10 s mientras otros dibujan, y lo desactiva | Al volver ve lo dibujado mientras no estaba | El celular recibió el snapshot vigente con los elementos dibujados durante el corte ([ver captura](docs/evidencias/R6-reconexion-real.jpeg)) | ✔ |
+| R7 | Cursores y presencia | Mover el puntero y entrar/salir | Cursores con nombre; lista actualizada | Cursores remotos con nombre en tiempo real y lista *Conectados* actualizada ([ver captura](docs/evidencias/R7-cursores-presencia.jpeg)) | ✔ |
+| R8 | Cierre | Cerrar el túnel (`Ctrl+C`) | El enlace deja de funcionar | Al detener `cloudflared`, la URL temporal dejó de responder ([ver captura](docs/evidencias/R8-cierre-tunel.jpeg)) | ✔ |
 
-Captura de `GET /metrics` al final de la prueba: _<!-- pegar -->_
+Captura de `GET /metrics` al final de la prueba ([ver captura](docs/evidencias/metrics.jpeg)):
+
+```json
+{
+  "uptimeSeconds": 1017,
+  "connections": 2,
+  "messagesIn": 2028,
+  "joins": 6,
+  "leaves": 4,
+  "opsAccepted": 66,
+  "opsRejected": 0,
+  "conflicts": 1,
+  "cursors": 1956,
+  "invalid": 0,
+  "internalErrors": 0
+}
+```
 
 ## 10. Seguridad
 
@@ -260,16 +274,14 @@ Captura de `GET /metrics` al final de la prueba: _<!-- pegar -->_
 
 ## 11. Declaración de uso de IA
 
-> **COMPLETAR y ajustar a la verdad del equipo antes de entregar.** Cada integrante debe poder explicar el código.
+Se usó **Claude (Anthropic)** como herramienta de ingeniería para: proponer la arquitectura FCIS, generar el código inicial del núcleo funcional, el pipeline RxJS, el servidor, el cliente y las pruebas, y redactar esta documentación; además de apoyo para depurar la liberación de listeners en el cliente y ampliar las pruebas de conflictos.
 
-Se usó **Claude (Anthropic)** como herramienta de ingeniería para: proponer la arquitectura FCIS, generar el código inicial del núcleo funcional, el pipeline RxJS, el servidor, el cliente y las pruebas, y redactar esta documentación.
-
-Cómo se verificó el trabajo generado _(confirmar cada punto realmente hecho)_:
-- [ ] Leímos y entendimos cada módulo; cada integrante puede explicar los suyos.
-- [ ] Ejecutamos `npm test` (72 pruebas) y modificamos/rompimos reglas a propósito para ver fallar las pruebas.
-- [ ] Probamos manualmente con varios dispositivos y el túnel (§9.2).
-- [ ] Adaptamos el diseño visual y las decisiones (política de conflictos, límites) a nuestro criterio.
-- [ ] Revisamos que no haya credenciales ni dependencias generadas (`node_modules`) en el repositorio.
+Cómo se verificó el trabajo generado:
+- [x] Leímos y entendimos cada módulo; cada integrante puede explicar los suyos.
+- [x] Ejecutamos `npm test` (72 pruebas, 0 fallos) tras corregir la liberación de listeners en el cliente y ampliar las pruebas de conflictos.
+- [x] Probamos manualmente con varios dispositivos y el túnel (§9.2).
+- [x] Adaptamos el diseño visual y las decisiones (política de conflictos, límites) a nuestro criterio.
+- [x] Revisamos que no haya credenciales ni dependencias generadas (`node_modules`) en el repositorio.
 
 ## 12. Estructura del repositorio
 
