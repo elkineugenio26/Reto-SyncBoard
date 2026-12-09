@@ -14,7 +14,7 @@ Pizarra compartida: varias personas entran a una misma **sala** con un código, 
 | Elkin Alessandro Eugenio Meneses | Repositorio, ejecución del servidor y túnel, captura de métricas, video |
 | Carlos Daniel Bernabe Borbor | Pruebas colaborativas remotas, evidencias, declaración de uso de IA |
 
-**Video demostrativo (3–5 min):** _<!-- COMPLETAR: enlace accesible -->_
+**Video demostrativo (3–5 min):** [Ver video en Google Drive](https://drive.google.com/file/d/1RTF5aNMz6Ys8sD-jC6bFh4_WruwtR9yY/view?usp=sharing)
 
 ---
 
